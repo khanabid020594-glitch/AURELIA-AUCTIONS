@@ -1251,8 +1251,8 @@ async function loadAureliaProperties(){
       renderAdmin();
     }
 
-    document.getElementById("databaseNotice").textContent=
-      "Supabase connected. Published database properties and previously saved local demo properties are shown.";
+    
+      document.getElementById("databaseNotice").textContent="";
 
     console.log("AURELIA: properties loaded",{
       database:databaseListings.length,
