@@ -60,6 +60,34 @@ footer{text-align:center;background:#101210;color:#aaa;padding:35px 15px;font-si
 .status{display:inline-block;background:#f2e8d4;color:#745522;padding:7px 12px;font-size:12px;margin:8px 0}
 @media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}header{align-items:flex-start}.logo{font-size:20px}nav{width:100%}.payment-choice{grid-template-columns:1fr}}
+
+/* AURELIA GREEN DEPOSIT BUTTON */
+#createDepositOrderButton {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  margin: 18px 0 12px;
+  padding: 16px 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #16803c, #0f6b31);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(15, 107, 49, 0.28);
+}
+
+#createDepositOrderButton:hover {
+  background: linear-gradient(135deg, #1b9145, #117637);
+}
+
+#createDepositOrderButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
 </style>
 </head>
 <body>
