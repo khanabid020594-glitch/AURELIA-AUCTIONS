@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURELIA AUCTIONS</title>
+<style>
+:root{--dark:#171a18;--gold:#c6a66b;--cream:#f5f2eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--cream);color:var(--dark)}
+header{background:var(--dark);color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:24px Georgia,serif;color:var(--gold);letter-spacing:2px}
+nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+nav a,nav button{color:white;text-decoration:none;background:none;border:0;cursor:pointer;font-size:12px}
+.hero{min-height:430px;background:linear-gradient(90deg,#000b,#0002),url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1500') center/cover;display:flex;align-items:center;padding:8%;color:white}
+.hero h1{font:clamp(40px,7vw,70px) Georgia,serif;font-weight:400;max-width:650px;margin:20px 0}
+.hero p{line-height:1.8}
+.btn{background:var(--gold);color:#171a18;border:0;padding:14px 20px;cursor:pointer;font-weight:bold;margin-top:18px}
+section{padding:55px 6%}
+.heading{text-align:center;margin-bottom:30px}
+.heading small{color:#997544;letter-spacing:3px}
+.heading h2{font:38px Georgia,serif;margin:12px}
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:25px}
+input,textarea,select{padding:13px;border:1px solid #ccc;background:white;width:100%;font-size:14px}
+.filters input,.filters select{width:auto;min-width:145px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:white;box-shadow:0 4px 20px #0001}
+.card img{width:100%;height:210px;object-fit:cover}
+.cardbody{padding:18px}
+.card h3{font:24px Georgia,serif;margin:10px 0}
+.muted{font-size:13px;color:#777}
+.card button{width:100%;padding:13px;background:var(--dark);color:white;border:0;margin-top:15px;cursor:pointer}
+.page{display:none}
+.page.active{display:block}
+.dark{background:var(--dark);color:white}
+.form{max-width:650px;margin:auto;display:grid;gap:13px}
+.form button{background:var(--dark);color:white;border:0;padding:15px;cursor:pointer}
+.panel{max-width:950px;margin:auto;background:white;padding:22px;box-shadow:0 4px 20px #0001}
+.panel h2{font:32px Georgia,serif;margin-bottom:18px}
+.panel h3{margin:25px 0 12px}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.admin-actions button,.actionbtn{padding:12px 16px;border:0;background:var(--dark);color:white;cursor:pointer}
+.property-row{border:1px solid #ddd;padding:14px;margin:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.property-row button{padding:9px 13px;border:0;cursor:pointer}
+.edit{background:var(--gold)}
+.delete{background:#a83232;color:white}
+.notice{font-size:12px;color:#777;line-height:1.6;margin-top:15px}
+footer{text-align:center;background:#101210;color:#aaa;padding:35px 15px;font-size:13px;line-height:2}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:15px}
+.modalbox{background:var(--cream);padding:25px;width:100%;max-width:650px;max-height:90vh;overflow:auto}
+.close{float:right;border:0;background:none;font-size:26px;cursor:pointer}
+.detailimg{width:100%;height:260px;object-fit:cover;margin:15px 0}
+.payment-card{background:white;border:1px solid #ddd;padding:20px;margin:15px 0}
+.payment-card h3{font:23px Georgia,serif;margin-bottom:10px}
+.payment-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.payment-choice button{padding:17px 10px;border:1px solid var(--gold);background:white;cursor:pointer;font-weight:bold}
+.payment-choice button:hover{background:#f0e5d0}
+.wallet-placeholder{border:1px solid #d8c7a6;padding:18px;text-align:center;margin:15px 0;background:white;border-radius:10px}
+.wallet-placeholder img{display:block;width:min(100%,280px);height:auto;margin:14px auto}
+.status{display:inline-block;background:#f2e8d4;color:#745522;padding:7px 12px;font-size:12px;margin:8px 0}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header{align-items:flex-start}.logo{font-size:20px}nav{width:100%}.payment-choice{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">AURELIA AUCTIONS</div>
+<nav>
+<a href="#" onclick="showPage('home');return false">HOME</a>
+<a href="#listings" onclick="showPage('home')">AUCTIONS</a>
+<button
+  id="aureliaAdminButton"
+  style="display:none"
+  onclick="window.location.href='/admin'"
+>
+  ADMIN DASHBOARD
+</button>
+
+  
+  <button id="aureliaBuyerButton"
+        type="button"
+        onclick="showBuyerAuth('login')">
+  BUYER LOGIN / REGISTER
+</button>
+</nav>
+</header>
+
+<main id="home" class="page active">
+<div class="hero">
+<div>
+<small style="color:#c6a66b;letter-spacing:3px">EXCEPTIONAL PROPERTIES</small>
+<h1>Discover the Extraordinary.</h1>
+<p>A curated collection of remarkable homes and distinctive estates.</p>
+<button class="btn" onclick="document.getElementById('listings').scrollIntoView()">EXPLORE AUCTIONS</button>
+</div>
+</div>
+
+<section id="listings">
+<div class="heading">
+<small>THE COLLECTION</small>
+<h2>Upcoming Auctions</h2>
+<p>Explore our property collection.</p>
+</div>
+<div class="filters">
+<input id="search" placeholder="Search property..." oninput="render()">
+<select id="country" onchange="render()">
+<option value="">All locations</option>
+<option>United States</option>
+<option>Italy</option>
+<option>France</option>
+<option>India</option>
+<option>United Kingdom</option>
+</select>
+</div>
+<div class="grid" id="properties"></div>
+<p class="notice" id="databaseNotice">Loading published properties...</p>
+</section>
+
+<section class="dark">
+<div class="heading">
+<small>THE EXPERIENCE</small>
+<h2>Discover. Connect. Participate.</h2>
+<p style="color:#ccc">A refined property discovery experience.</p>
+</div>
+</section>
+</main>
+
+<main id="admin" class="page">
+<section>
+<div class="panel">
+<div id="adminLoginBox">
+<h2>Admin Login</h2>
+<p>Please sign in with your administrator account.</p>
+<form class="form" onsubmit="adminLogin(event)" style="margin-top:20px">
+<input id="adminEmail" type="email" required autocomplete="username" placeholder="Admin email">
+<input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Password">
+<button type="submit">LOGIN TO DASHBOARD</button>
+</form>
+<p id="adminLoginMessage" class="notice"></p>
+</div>
+
+<div id="adminDashboardContent" style="display:none">
+<h2>Admin Dashboard</h2>
+<p>Manage property listings.</p>
+<div class="admin-actions">
+<button onclick="newProperty()">+ ADD PROPERTY</button>
+<button onclick="showPage('home')">VIEW WEBSITE</button>
+<button onclick="adminLogout()">LOGOUT</button>
+</div>
+<h3>Property Listings</h3>
+<div id="adminList"></div>
+
+<h3>Auction Management</h3>
+
+<div class="payment-card">
+  <h3>Create New Auction</h3>
+
+  <form class="form" onsubmit="createAuction(event)">
+
+  <select id="auctionPropertyId" required>
+  <option value="">Select Property</option>
+  </select>
+
+    <input
+      id="auctionStartingBid"
+      type="number"
+      min="0.01"
+      step="0.01"
+      required
+      placeholder="Starting Bid"
+    >
+
+    <input
+      id="auctionIncrement"
+      type="number"
+      min="0.01"
+      step="0.01"
+      required
+      placeholder="Minimum Bid Increment"
+    >
+
+    <label> Auction Start Date & Time </label>
+    <input
+      id="auctionStartsAt"
+      type="datetime-local"
+      required
+    >
+
+    <label> Auction End Date & Time </label>
+    <input
+      id="auctionEndsAt"
+      type="datetime-local"
+      required
+    >
+
+    <button type="submit">CREATE AUCTION</button>
+
+  </form>
+
+  <p id="auctionMessage" class="notice"></p>
+</div>
+
+<h3>Existing Auctions</h3>
+<div id="auctionAdminList"></div>
+<h3>Payment Management</h3>
+<div class="payment-card">
+<b>USDT Payment System · BNB Smart Chain (BEP20)</b>
+<p class="muted">Chain-verified deposits awaiting your final approval or rejection appear below.</p>
+<button type="button" class="actionbtn" onclick="loadAdminDeposits()">REFRESH PAYMENT QUEUE</button>
+<div id="adminDepositQueue" style="margin-top:15px">Loading payment queue...</div>
+</div>
+<p class="notice">Properties are managed through Supabase. Previously saved local demo listings remain visible as local listings.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- AURELIA BUYER PANEL -->
+<main id="buyer" class="page">
+  <section style="padding:80px 20px;min-height:65vh;background:#171a18;color:#f5f2eb;">
+    <div style="max-width:1000px;margin:auto;text-align:center;">
+
+      <p style="color:#c6a66b;letter-spacing:4px;">
+        AURELIA AUCTIONS
+      </p>
+
+      <h1 style="font-family:Georgia,serif;font-size:42px;">
+        Buyer Dashboard
+      </h1>
+
+      <p style="color:#ccc;">
+        Access your buyer account and manage your auction activity.
+      </p>
+
+      <div style="margin-top:40px;padding:30px;border:1px solid #c6a66b;max-width:550px;margin-left:auto;margin-right:auto;">
+
+        <h2 style="font-family:Georgia,serif;">
+          Welcome to Your Account
+        </h2>
+
+        <p style="color:#ccc;">
+          Sign in or create an account to access your buyer area.
+        </p>
+
+        <button onclick="window.location.href='/buyer'"
+          style="background:#c6a66b;color:#171a18;padding:14px 25px;border:0;cursor:pointer;margin:10px;">
+          BUYER LOGIN
+        </button>
+
+        <button onclick="showBuyerAuth('register')"
+          style="background:transparent;color:#c6a66b;padding:14px 25px;border:1px solid #c6a66b;cursor:pointer;margin:10px;">
+          CREATE ACCOUNT
+        </button>
+
+        <p style="margin-top:25px;">
+          <a href="/" style="color:#c6a66b;">Back to Website</a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+</main>
+<!-- END BUYER PANEL -->
+<div class="modal" id="modal">
+<div class="modalbox">
+<button type="button" class="close" onclick="closeModal(event)">×</button>
+<div id="modalContent"></div>
+</div>
+</div>
+
+<footer>
+<div class="logo">AURELIA AUCTIONS</div>
+<p>Exceptional Properties. Extraordinary Opportunities.</p>
+<p>© 2026 Aurelia Auctions</p>
+</footer>
+
+<script>
+const starter=[
+{id:1,name:"The Oceanfront Estate",place:"Malibu, California",country:"United States",price:"$8,500,000",beds:6,baths:7,area:"8,200 sq ft",date:"January 20, 2027",img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000",desc:"A coastal estate with ocean views, elegant interiors and landscaped grounds."},
+{id:2,name:"Villa Bella Vista",place:"Tuscany",country:"Italy",price:"€4,200,000",beds:5,baths:5,area:"5,600 sq ft",date:"February 12, 2027",img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000",desc:"A Tuscan villa surrounded by beautiful countryside."},
+{id:3,name:"The Skyline Penthouse",place:"Paris",country:"France",price:"€6,750,000",beds:4,baths:4,area:"3,900 sq ft",date:"March 05, 2027",img:"https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000",desc:"A penthouse with elegant interiors and city views."}
+];
+
+let listings=[];
+try{
+const saved=localStorage.getItem("aureliaProperties");
+listings=saved?JSON.parse(saved):starter;
+if(!Array.isArray(listings))listings=starter;
+}catch(e){listings=starter;}
+listings=listings.map(p=>({...p,_source:p._source||"local"}));
+
+function saveData(){
+try{
+localStorage.setItem("aureliaProperties",JSON.stringify(listings));
+return true;
+}catch(error){
+console.error(error);
+alert("Could not save in this browser. Check device storage.");
+return false;
+}
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="admin"){
+if(aureliaIsAdmin)renderAdmin();
+else renderAdminAccess();
+}
+if(id==="home")render();
+window.scrollTo(0,0);
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function render(){
+
+  // listings ko hamesha array rakho
+  if(!Array.isArray(listings)){
+    console.error("Invalid listings data:", listings);
+    listings=[];
+  }
+
+  const searchBox=document.getElementById("search");
+  const countryBox=document.getElementById("country");
+
+  const q=(searchBox?.value||"").toLowerCase();
+  const c=countryBox?.value||"";
+
+  const arr=listings.filter(p=>
+    (String(p.name||"")+" "+String(p.place||""))
+      .toLowerCase().includes(q) &&
+    (!c||p.country===c)
+  );
+
+  document.getElementById("properties").innerHTML=
+    arr.map(p=>`
+      <article class="card">
+        <img src="${safe(p.img)}" alt="Property photo">
+        <div class="cardbody">
+          <small style="color:#997544">PROPERTY LISTING</small>
+          <h3>${safe(p.name)}</h3>
+          <p class="muted">${safe(p.place)}, ${safe(p.country)}</p>
+          <p style="margin-top:12px">${safe(p.beds)} Beds · ${safe(p.baths)} Baths</p>
+          <p style="margin-top:8px">
+            Guide price: ${safe(p.price)} ${safe(p.currency||"")}
+          </p>
+          <button onclick="viewProperty('${safe(p.id)}')">
+            VIEW PROPERTY
+          </button>
+        </div>
+      </article>
+    `).join("") || "<p>No properties found.</p>";
+}
+
+function renderAdmin(){
+document.getElementById("adminList").innerHTML=listings.map(p=>`
+<div class="property-row">
+<div><b>${safe(p.name)}</b><br><span class="muted">${safe(p.place)} · ${safe(p.price)} · ${safe(p.status||"local listing")}</span></div>
+<div>
+<button class="edit" onclick="editProperty('${safe(p.id)}')">EDIT</button>
+<button class="delete" onclick="deleteProperty('${safe(p.id)}')">DELETE</button>
+</div>
+</div>`).join("")||"<p>No properties yet.</p>";
+}
+
+function newProperty(){propertyForm(null);}
+function editProperty(id){propertyForm(listings.find(p=>String(p.id)===String(id)));}
+
+function propertyForm(p){
+const editing=!!p;
+
+document.getElementById("modalContent").innerHTML=`
+<h2 style="font:30px Georgia,serif;margin:15px 0">
+${editing?"Edit Property":"Add New Property"}
+</h2>
+
+<form class="form" onsubmit="saveProperty(event,${editing?JSON.stringify(p.id):"null"})">
+
+<input name="name" required placeholder="Property name"
+value="${editing?safe(p.name):""}">
+
+<input name="place" required placeholder="City / location"
+value="${editing?safe(p.place):""}">
+
+<select name="country" required>
+<option value="">Select country</option>
+${["United States","Italy","France","United Kingdom","India","Other"].map(c=>`<option ${editing&&p.country===c?"selected":""}>${c}</option>`).join("")}
+</select>
+
+<input name="price" required placeholder="Guide price"
+value="${editing?safe(p.price):""}">
+
+<input
+name="currency"
+type="text"
+required
+maxlength="3"
+pattern="[A-Za-z]{3}"
+placeholder="Currency Code (INR / USD / EUR)"
+value="${editing?safe(p.currency||""):""}"
+style="text-transform:uppercase"
+>
+
+<input name="beds" type="number" min="0"
+placeholder="Bedrooms" value="${editing?safe(p.beds):""}">
+
+<input name="baths" type="number" min="0"
+placeholder="Bathrooms" value="${editing?safe(p.baths):""}">
+
+<input name="area" placeholder="Property area"
+value="${editing?safe(p.area):""}">
+
+<input name="date" placeholder="Auction date"
+value="${editing?safe(p.date):""}">
+
+<input name="img" type="url" required
+placeholder="Property image URL"
+value="${editing?safe(p.img):""}">
+
+<textarea name="desc" rows="4"
+placeholder="Property description">${editing?safe(p.desc):""}</textarea>
+
+<button type="submit">
+${editing?"SAVE CHANGES":"ADD PROPERTY"}
+</button>
+
+</form>`;
+
+document.getElementById("modal").style.display="flex";
+}
+
+function numberOrNull(value){
+const n=Number(value);
+return value===""||!Number.isFinite(n)?null:n;
+}
+function parsePrice(value){
+const raw=String(value||"").replace(/,/g,"");
+const m=raw.match(/[0-9]+(?:\.[0-9]+)?/);
+if(!m)return null;
+let n=Number(m[0]);
+if(/crore/i.test(raw))n*=10000000;
+else if(/lakh|lac/i.test(raw))n*=100000;
+return Number.isFinite(n)?n:null;
+}
+function parseArea(value){
+if(/m²|sqm|square\s*met(er|re)s?/i.test(value))return null;
+const m=String(value||"").replace(/,/g,"").match(/[0-9]+(?:\.[0-9]+)?/);
+return m?Number(m[0]):null;
+}
+
+async function saveProperty(e,id){
+e.preventDefault();
+if(!aureliaIsAdmin){alert("Please log in as an administrator first.");return;}
+const f=new FormData(e.target);
+const existing=id===null?null:listings.find(x=>String(x.id)===String(id));
+const priceText=String(f.get("price")||"").trim();
+const currency = String(f.get("currency")||"").trim().toUpperCase();
+
+if(!/^[A-Z]{3}$/.test(currency)){
+  alert("Enter a valid currency code, such as INR, USD, EUR or AED.");
+  return;
+}
+const areaText=String(f.get("area")||"").trim();
+const localProperty={
+id:id===null?Date.now():id,
+name:String(f.get("name")||"").trim(),
+place:String(f.get("place")||"").trim(),
+country:String(f.get("country")||"").trim(),
+price:priceText,
+currency:currency,
+beds:f.get("beds")||"—",
+baths:f.get("baths")||"—",
+area:areaText||"—",
+date:String(f.get("date")||"").trim()||"To be announced",
+img:String(f.get("img")||"").trim(),
+desc:String(f.get("desc")||"").trim(),
+_source:existing?existing._source:"local"
+};
+
+if(existing&&existing._source==="local"){
+const old=listings.slice();
+listings=listings.map(x=>String(x.id)===String(id)?localProperty:x);
+if(!saveData()){listings=old;return;}
+closeModal();render();renderAdmin();
+alert("Local demo property updated in this browser.");
+return;
+}
+
+const row={
+title:localProperty.name,
+description:localProperty.desc||null,
+country:localProperty.country,
+city:localProperty.place,
+address:localProperty.place,
+price:parsePrice(priceText),
+price_currency:currency,  
+bedrooms:numberOrNull(String(f.get("beds")||"")),
+bathrooms:numberOrNull(String(f.get("baths")||"")),
+area_sqft:parseArea(areaText),
+image_url:localProperty.img,
+guide_price_text:priceText,
+area_text:areaText||null,
+auction_date:localProperty.date,
+status:existing?.status||"published"
+};
+const submit=e.submitter;
+if(submit){submit.disabled=true;submit.textContent="SAVING...";}
+try{
+let result;
+if(id===null){
+result=await aureliaSupabase.from("properties").insert(row).select("id").single();
+}else{
+result=await aureliaSupabase.from("properties").update(row).eq("id",id).select("id").single();
+}
+if(result.error)throw result.error;
+closeModal();
+await loadAureliaProperties();
+alert(id===null?"Property added successfully.":"Property updated successfully.");
+}catch(error){
+console.error(error);
+alert("Could not save property: "+(error.message||"Unknown database error"));
+if(submit){submit.disabled=false;submit.textContent=id===null?"ADD PROPERTY":"SAVE CHANGES";}
+}
+}
+
+async function deleteProperty(id){
+if(!aureliaIsAdmin){alert("Please log in as an administrator first.");return;}
+const p=listings.find(x=>String(x.id)===String(id));
+if(!p||!confirm("Delete "+p.name+"?"))return;
+if(p._source==="local"){
+const old=listings.slice();
+listings=listings.filter(x=>String(x.id)!==String(id));
+if(!saveData()){listings=old;return;}
+render();renderAdmin();
+alert("Local demo property deleted.");
+return;
+}
+try{
+const {error}=await aureliaSupabase.from("properties").delete().eq("id",id);
+if(error)throw error;
+await loadAureliaProperties();
+alert("Property deleted from Supabase.");
+}catch(error){
+console.error(error);
+alert("Could not delete property: "+(error.message||"Unknown database error"));
+}
+}
+
+function viewProperty(id){
+const p=listings.find(x=>String(x.id)===String(id));
+if(!p)return;
+document.getElementById("modalContent").innerHTML=`
+<small style="color:#997544">PROPERTY DETAILS</small>
+<h2 style="font:30px Georgia,serif;margin:12px 0">${safe(p.name)}</h2>
+<img class="detailimg" src="${safe(p.img)}" alt="Property photo">
+<p>${safe(p.place)}, ${safe(p.country)}</p>
+<p style="margin:12px 0">${safe(p.desc)}</p>
+<p><b>Guide price:</b> ${safe(p.price)}</p>
+<p><b>Bedrooms:</b> ${safe(p.beds)} · <b>Bathrooms:</b> ${safe(p.baths)}</p>
+<p><b>Area:</b> ${safe(p.area)}</p>
+<p><b>Auction date:</b> ${safe(p.date)}</p>
+<div id="auctionSection"></div>
+<div class="payment-card">
+<h3>Payment Options</h3>
+<p class="muted">USDT on BNB Smart Chain (BEP20)</p>
+<p class="notice">Create your 5% deposit order to view the exact USDT amount, BEP20 receiving address and transaction submission form.</p>
+</div>`;
+document.getElementById("modal").style.display="flex";
+loadPropertyAuction(p.id);
+}
+
+
+async function loadPropertyAuction(propertyId) {
+  const section = document.getElementById("auctionSection");
+  if (!section) return;
+
+  section.innerHTML = "";
+
+  const { data: auctions, error } = await aureliaSupabase
+    .from("auctions")
+    .select("id, starting_bid, minimum_increment, starts_at, ends_at, status")
+    .eq("property_id", propertyId)
+    .in("status", ["scheduled", "live"]);
+
+  if (error) {
+    console.error(error);
+    section.textContent = "Unable to load auction details.";
+    return;
+  }
+
+  if (!auctions || auctions.length === 0) {
+    section.textContent = "No scheduled or active auction for this property.";
+    return;
+  }
+
+  const auction = auctions[0];
+  section.dataset.propertyId = propertyId;
+
+  const now = new Date();
+  const startTime = new Date(auction.starts_at);
+  const endTime = new Date(auction.ends_at);
+
+const isEnded = auction.status === "ended" || endTime <= now;
+const isScheduled = !isEnded &&
+  (auction.status === "scheduled" || startTime > now);
+const isLive = !isEnded && !isScheduled;
+
+  const { data: userData, error: userError } =
+    await aureliaSupabase.auth.getUser();
+
+  const currentUser = userData?.user || null;
+
+  let deposit = null;
+
+  if (currentUser && !userError) {
+    const { data: depositData, error: depositError } =
+      await aureliaSupabase
+        .from("auction_deposits")
+        .select("id,status,deposit_amount,currency,network,transaction_hash,payment_order_id,deposit_usdt")
+        .eq("auction_id", auction.id)
+        .eq("bidder_id", currentUser.id)
+        .maybeSingle();
+
+    if (depositError) {
+      console.error(depositError);
+      section.textContent = "Unable to check your deposit status.";
+      return;
+    }
+
+    deposit = depositData;
+  }
+
+  let depositHTML = "";
+
+  if (!currentUser) {
+    depositHTML = `
+      <div class="payment-card">
+        <h3>5% AUCTION DEPOSIT</h3>
+        <p>Please login to create your auction deposit order.</p>
+      </div>
+    `;
+  } else if (!deposit) {
+    depositHTML = `
+      <div class="payment-card">
+        <h3>5% AUCTION DEPOSIT</h3>
+        <p>A 5% deposit is required before you can place a bid.</p>
+        <p>Payment currency: USDT</p>
+        <p>Network: BNB Smart Chain (BEP20)</p>
+        <button type="button" id="createDepositOrderButton">
+          CREATE 5% DEPOSIT ORDER
+        </button>
+        <p id="depositMessage"></p>
+        <p class="notice">Live USDT payments are temporarily disabled until end-to-end verification is complete. Do not send funds yet.</p>
+      </div>
+    `;
+  } else if (deposit.status === "approved") {
+    depositHTML = `
+      <div class="payment-card">
+        <h3>AUCTION DEPOSIT</h3>
+        <p class="status">DEPOSIT APPROVED</p>
+        <p><b>Deposit:</b> ${deposit.deposit_usdt || deposit.deposit_amount} USDT</p>
+        <p><b>Network:</b> BEP20</p>
+      </div>
+    `;
+  } else if (deposit.status === "pending") {
+    const amount = Number(deposit.deposit_usdt || deposit.deposit_amount || 0).toFixed(6).replace(/\.?0+$/, "");
+    depositHTML = AURELIA_LIVE_PAYMENTS_ENABLED ? `
+      <div class="payment-card">
+        <h3>5% AUCTION DEPOSIT · PAYMENT</h3>
+        <p class="status">AWAITING USDT PAYMENT</p>
+        <p><b>Amount:</b> ${safe(amount)} USDT</p>
+        <p><b>Network:</b> BNB Smart Chain (BEP20) ONLY</p>
+        <div class="wallet-placeholder">
+          <img src="${AURELIA_USDT_QR_URL}" alt="QR code for the USDT receiving address">
+          <p style="font-size:12px;color:#777">USDT receiving address · BEP20</p>
+          <p style="overflow-wrap:anywhere;font-weight:bold;margin:10px 0">${AURELIA_USDT_RECEIVING_ADDRESS}</p>
+          <button type="button" class="actionbtn" onclick="copyAureliaAddress()">COPY RECEIVING ADDRESS</button>
+        </div>
+        <p class="notice">Send exactly ${safe(amount)} USDT using BEP20. Do not send BNB or USDT on another network. Verify the address and network in Trust Wallet before confirming the transfer.</p>
+        <label for="aureliaTransactionHash"><b>Transaction hash (TxID)</b></label>
+        <input id="aureliaTransactionHash" type="text" spellcheck="false" autocomplete="off" placeholder="Paste BSC transaction hash (0x...)">
+        <button type="button" id="submitUsdtPaymentButton" class="actionbtn" style="width:100%;margin-top:12px">SUBMIT TRANSACTION FOR VERIFICATION</button>
+        <p id="usdtPaymentMessage" class="notice"></p>
+      </div>
+    ` : `
+      <div class="payment-card">
+        <h3>5% AUCTION DEPOSIT</h3>
+        <p class="status">LIVE PAYMENTS TEMPORARILY DISABLED</p>
+        <p>Your deposit order is recorded. The payment verification backend is installed, but live USDT transfers are kept disabled until the full end-to-end checks are completed.</p>
+        <p class="notice"><b>Do not send USDT yet.</b> No receiving QR or transaction submission form is active at this stage.</p>
+      </div>
+    `;
+  } else {
+    const statusMessages = {
+      submitted: "Transaction verified on BNB Smart Chain and sent for administrator review. Bidding stays locked until approval.",
+      rejected: "Deposit was rejected. Please contact the administrator before making another payment.",
+      refund_pending: "Your refund is pending.",
+      refunded: "Your deposit has been refunded.",
+      applied_to_winning_payment: "Deposit applied to winning payment."
+    };
+
+    depositHTML = `
+      <div class="payment-card">
+        <h3>AUCTION DEPOSIT STATUS</h3>
+        <p class="status">${safe(deposit.status.toUpperCase())}</p>
+        <p>${statusMessages[deposit.status] || "Please contact the administrator."}</p>
+        <p><b>Deposit:</b> ${safe(deposit.deposit_usdt || deposit.deposit_amount)} USDT</p>
+        ${deposit.transaction_hash ? `<p style="overflow-wrap:anywhere"><b>Transaction:</b> ${safe(deposit.transaction_hash)}</p>` : ""}
+      </div>
+    `;
+  }
+
+  let biddingHTML = "";
+
+  if (isEnded) {
+    biddingHTML = `
+      <div class="payment-card">
+        <h3>AUCTION ENDED</h3>
+        <p>This auction has ended or is no longer active.</p>
+      </div>
+    `;
+  } else if (isScheduled) {
+    biddingHTML = `
+      <div class="payment-card">
+        <h3>UPCOMING AUCTION</h3>
+        <p><b>Starting Bid:</b> ${auction.starting_bid}</p>
+        <p><b>Auction Starts:</b> ${startTime.toLocaleString()}</p>
+        <p>Bidding will become available when the auction starts.</p>
+      </div>
+    `;
+  } else if (!deposit || deposit.status !== "approved") {
+    biddingHTML = `
+      <div class="payment-card">
+        <h3>LIVE AUCTION</h3>
+        <p>An approved 5% deposit is required before bidding.</p>
+        <p>Bidding is currently unavailable for your account.</p>
+      </div>
+    `;
+  } else {
+    await subscribeToAuctionUpdates(auction.id);
+
+    const { data, error: summaryError } = await aureliaSupabase
+      .rpc("get_public_bid_summary", {
+        p_auction_id: auction.id
+      });
+
+    if (summaryError) {
+      console.error(summaryError);
+      section.textContent = "Unable to load bidding information.";
+      return;
+    }
+
+    const history = data?.history || [];
+
+    biddingHTML = `
+      <div class="payment-card">
+        <h3>LIVE AUCTION</h3>
+        <p><b>Highest Bid:</b> ${data.highest_bid}</p>
+        <p><b>Minimum Next Bid:</b> ${data.minimum_next_bid}</p>
+        <p><b>Minimum Increment:</b> ${auction.minimum_increment}</p>
+
+        <div style="margin:18px 0">
+          <h4>Place Your Bid</h4>
+          <input id="auctionBidAmount"
+            type="number"
+            min="${data.minimum_next_bid}"
+            step="0.01"
+            placeholder="Enter your bid amount"
+            style="width:100%;padding:12px;margin:10px 0">
+
+          <button type="button" id="placeAuctionBidButton">
+            PLACE BID
+          </button>
+          <p id="auctionBidMessage"></p>
+        </div>
+
+        <p><b>Auction Ends:</b> ${endTime.toLocaleString()}</p>
+        <h4>Recent Bid History</h4>
+        <div id="auctionBidHistory"></div>
+      </div>
+    `;
+
+    section.innerHTML = depositHTML + biddingHTML;
+
+    const historyBox = document.getElementById("auctionBidHistory");
+
+    if (history.length === 0) {
+      historyBox.textContent = "No bids yet.";
+    } else {
+      history.forEach(bid => {
+        const item = document.createElement("p");
+        item.textContent =
+          bid.amount + " — " + new Date(bid.created_at).toLocaleString();
+        historyBox.appendChild(item);
+      });
+    }
+
+    document.getElementById("placeAuctionBidButton")
+      .addEventListener("click", () => {
+        placeAuctionBid(auction.id, propertyId);
+      });
+
+    return;
+  }
+
+  section.innerHTML = depositHTML + biddingHTML;
+
+  const createButton = document.getElementById("createDepositOrderButton");
+
+  if (createButton) {
+    createButton.addEventListener("click", async () => {
+      const message = document.getElementById("depositMessage");
+
+      createButton.disabled = true;
+      message.textContent = "Creating your deposit order...";
+
+      try {
+        const { data: sessionData } =
+          await aureliaSupabase.auth.getSession();
+
+        const accessToken = sessionData?.session?.access_token;
+
+        if (!accessToken) {
+          message.textContent = "Please login again.";
+          createButton.disabled = false;
+          return;
+        }
+
+        const { data: orderData, error: orderError } =
+          await aureliaSupabase.functions.invoke(
+            "create-deposit-order",
+            {
+              body: {
+                auction_id: auction.id
+              },
+              headers: {
+                Authorization: `Bearer ${accessToken}`
+              }
+            }
+          );
+
+        if (orderError) {
+          console.error(orderError, orderData);
+          message.textContent =
+            orderData?.error || orderError.message ||
+            "Unable to create deposit order.";
+          createButton.disabled = false;
+          return;
+        }
+
+        message.textContent =
+          "Deposit order request processed. Checking your deposit status...";
+
+        await loadPropertyAuction(propertyId);
+
+      } catch (err) {
+        console.error(err);
+        message.textContent =
+          err.message || "Something went wrong. Please try again.";
+        createButton.disabled = false;
+      }
+    });
+  }
+
+  const submitPaymentButton = document.getElementById("submitUsdtPaymentButton");
+  if (submitPaymentButton) {
+    submitPaymentButton.addEventListener("click", async () => {
+      const hashInput = document.getElementById("aureliaTransactionHash");
+      const message = document.getElementById("usdtPaymentMessage");
+      const txHash = String(hashInput?.value || "").trim();
+      if (!/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
+        message.textContent = "Please paste a valid BSC transaction hash.";
+        return;
+      }
+      submitPaymentButton.disabled = true;
+      message.textContent = "Checking transaction on BNB Smart Chain...";
+      try {
+        const { data, error } = await aureliaSupabase.functions.invoke("submit-usdt-payment", {
+          body: { order_id: deposit.payment_order_id, transaction_hash: txHash }
+        });
+        if (error || !data?.success) throw new Error(data?.error || error?.message || "Transaction verification failed.");
+        message.textContent = "Transaction verified and submitted for admin review. Refreshing status...";
+        await loadPropertyAuction(propertyId);
+      } catch (error) {
+        console.error("USDT payment submission:", error);
+        message.textContent = error.message || "Could not submit transaction. Please retry.";
+        submitPaymentButton.disabled = false;
+      }
+    });
+  }
+}
+
+function copyAureliaAddress(){
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(AURELIA_USDT_RECEIVING_ADDRESS)
+      .then(()=>alert("BEP20 receiving address copied."))
+      .catch(()=>prompt("Copy the BEP20 receiving address:",AURELIA_USDT_RECEIVING_ADDRESS));
+  }else{
+    prompt("Copy the BEP20 receiving address:",AURELIA_USDT_RECEIVING_ADDRESS);
+  }
+}
+
+
+async function placeAuctionBid(auctionId, propertyId) {
+  const amountInput = document.getElementById("auctionBidAmount");
+  const message = document.getElementById("auctionBidMessage");
+  const button = document.getElementById("placeAuctionBidButton");
+
+  const amount = Number(amountInput.value);
+
+  const { data: userData, error: userError } =
+    await aureliaSupabase.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Please login before placing a bid.";
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    message.textContent = "Enter a valid bid amount.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Submitting your bid...";
+
+  const { error } = await aureliaSupabase.rpc("place_bid", {
+    p_auction_id: auctionId,
+    p_amount: amount
+  });
+
+  if (error) {
+    button.disabled = false;
+    message.textContent = error.message;
+    return;
+  }
+
+  await loadPropertyAuction(propertyId);
+}
+
+function closeModal(event){
+  if(event){
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const modal=document.getElementById("modal");
+  const content=document.getElementById("modalContent");
+
+  if(modal) modal.style.display="none";
+  if(content) content.innerHTML="";
+
+  if(typeof stopAuctionUpdates==="function"){
+    stopAuctionUpdates();
+  }
+}
+
+render();
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const AURELIA_SUPABASE_URL="https://fwumgmkvestnfafpgeje.supabase.co";
+const AURELIA_SUPABASE_KEY="sb_publishable_RkMc-cPnnkW_Ow__GFcf0Q_tvAEZsK8";
+const AURELIA_USDT_RECEIVING_ADDRESS="0xa1BcB8cd11dDb6F744C3b8dad5d58f1c0c4e36F0";
+const AURELIA_USDT_QR_URL="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(AURELIA_USDT_RECEIVING_ADDRESS);
+const AURELIA_LIVE_PAYMENTS_ENABLED=false;
+
+if(!window.supabase){
+  alert("Supabase library could not load. Check your internet connection.");
+  throw new Error("Supabase library missing");
+}
+
+const aureliaSupabase=window.supabase.createClient(
+  AURELIA_SUPABASE_URL,
+  AURELIA_SUPABASE_KEY
+);
+// AURELIA LIVE AUCTION UPDATES
+
+let aureliaActiveAuctionChannel = null;
+let aureliaActiveAuctionTopic = null;
+
+async function subscribeToAuctionUpdates(auctionId) {
+  const topic = "auction:" + auctionId;
+
+  // Same auction ka duplicate connection mat banao
+  if (
+    aureliaActiveAuctionTopic === topic &&
+    aureliaActiveAuctionChannel
+  ) {
+    return;
+  }
+
+  // Purana auction connection band karo
+  if (aureliaActiveAuctionChannel) {
+    await aureliaSupabase.removeChannel(
+      aureliaActiveAuctionChannel
+    );
+  }
+
+  aureliaActiveAuctionTopic = topic;
+
+  aureliaActiveAuctionChannel = aureliaSupabase
+    .channel(topic, {
+      config: { private: true }
+    })
+    .on(
+      "broadcast",
+      { event: "bid_update" },
+      async () => {
+        await loadPropertyAuction(
+          document.getElementById("auctionSection")?.dataset.propertyId
+        );
+      }
+    )
+    .subscribe((status) => {
+      console.log("AURELIA LIVE AUCTION:", status);
+    });
+}
+
+async function stopAuctionUpdates() {
+  if (aureliaActiveAuctionChannel) {
+    await aureliaSupabase.removeChannel(
+      aureliaActiveAuctionChannel
+    );
+  }
+
+  aureliaActiveAuctionChannel = null;
+  aureliaActiveAuctionTopic = null;
+}
+let aureliaIsAdmin=false;
+
+function renderAdminAccess(message=""){
+  const loginBox=document.getElementById("adminLoginBox");
+  const dashboard=document.getElementById("adminDashboardContent");
+  const messageBox=document.getElementById("adminLoginMessage");
+
+  if(loginBox)loginBox.style.display=aureliaIsAdmin?"none":"block";
+  if(dashboard)dashboard.style.display=aureliaIsAdmin?"block":"none";
+  if(messageBox)messageBox.textContent=message;
+}
+
+async function verifyAureliaAdmin(session){
+  aureliaIsAdmin=false;
+
+const adminButton=document.getElementById("aureliaAdminButton");
+const buyerButton=document.getElementById("aureliaBuyerButton");
+
+if(adminButton)adminButton.style.display="none";
+if(buyerButton)buyerButton.style.display="inline-block";
+  if(!session||!session.user){
+    renderAdminAccess();
+    return false;
+  }
+
+  try{
+    const {data:profile,error}=await aureliaSupabase
+      .from("profiles")
+      .select("role")
+      .eq("id",session.user.id)
+      .maybeSingle();
+
+    if(error)throw error;
+
+    if(!profile||profile.role!=="admin"){
+      renderAdminAccess("Access denied. This account is not an administrator.");
+      return false;
+    }
+
+    aureliaIsAdmin=true;
+    if(adminButton)adminButton.style.display="inline-block";
+if(buyerButton)buyerButton.style.display="inline-block";
+   if(adminButton)adminButton.style.display="inline-block";
+    renderAdminAccess();
+    await loadAureliaProperties();
+    await loadAuctionProperties();
+    await loadAdminAuctions();
+    await loadAdminDeposits();
+    renderAdmin();
+    return true;
+
+  }catch(error){
+    console.error("Admin role check:",error);
+    renderAdminAccess("Could not verify administrator access. Please try again.");
+    return false;
+  }
+}
+
+async function adminLogin(event){
+  event.preventDefault();
+
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const message=document.getElementById("adminLoginMessage");
+  const submit=event.submitter;
+
+  message.textContent="Signing in...";
+
+  if(submit){
+    submit.disabled=true;
+    submit.textContent="PLEASE WAIT...";
+  }
+
+  try{
+    const {data,error}=await aureliaSupabase.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error)throw error;
+
+    const allowed=await verifyAureliaAdmin(data.session);
+
+    if(allowed){
+      document.getElementById("adminPassword").value="";
+      alert("Admin login successful.");
+    }
+
+  }catch(error){
+    message.textContent="Login failed: "+(error.message||"Please try again.");
+  }finally{
+    if(submit){
+      submit.disabled=false;
+      submit.textContent="LOGIN TO DASHBOARD";
+    }
+  }
+}
+
+async function adminLogout(){
+  const {error}=await aureliaSupabase.auth.signOut();
+
+  if(error){
+    alert("Logout failed: "+error.message);
+    return;
+  }
+
+  aureliaIsAdmin=false;
+  const adminButton=document.getElementById("aureliaAdminButton");
+if(adminButton)adminButton.style.display="none";
+  renderAdminAccess();
+  await loadAureliaProperties();
+  showPage("home");
+  alert("You have been logged out.");
+}
+
+async function restoreAureliaAdminSession(){
+  const {data,error}=await aureliaSupabase.auth.getSession();
+
+  if(error){
+    console.error("Session restore error:",error);
+    await loadAureliaProperties();
+    return;
+  }
+
+  if(data.session){
+    const allowed=await verifyAureliaAdmin(data.session);
+    if(!allowed)await loadAureliaProperties();
+  }else{
+    renderAdminAccess();
+    await loadAureliaProperties();
+  }
+}
+
+aureliaSupabase.auth.onAuthStateChange((event)=>{
+  if(event==="SIGNED_OUT"){
+    aureliaIsAdmin=false;
+    renderAdminAccess();
+  }
+});
+
+async function loadAureliaProperties(){
+  try{
+    let query=aureliaSupabase
+  .from("properties")
+  .select("*");
+      
+
+    if(!aureliaIsAdmin){
+      query=query.eq("status","published");
+    }
+
+    const {data,error}=await query;
+    if(error)throw error;
+
+    const databaseListings=(data||[]).map(row=>({
+      _source:"database",
+      id:row.id,
+      name:row.title||"Untitled Property",
+      place:row.city||row.address||"Location to be confirmed",
+      country:row.country||"",
+      price:row.guide_price_text||
+      (row.price!=null?"₹"+Number(row.price).toLocaleString("en-IN"):"Price on request"),
+      currency:row.price_currency||"",
+      beds:row.bedrooms??"—",
+      baths:row.bathrooms??"—",
+      area:row.area_text||
+        (row.area_sqft!=null?Number(row.area_sqft).toLocaleString("en-IN")+" sq ft":"—"),
+      date:row.auction_date||"To be announced",
+      img:row.image_url||"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000",
+      desc:row.description||"Property information is being verified.",
+      status:row.status||"published"
+    }));
+
+    const dbTitles=new Set(
+      databaseListings.map(p=>String(p.name).trim().toLowerCase())
+    );
+
+    const localOnlyListings=(Array.isArray(listings)?listings:[]).filter(p=>
+      p._source!=="database"&&
+      !dbTitles.has(String(p.name).trim().toLowerCase())
+    );
+
+    listings=[...databaseListings,...localOnlyListings];
+    render();
+
+    if(aureliaIsAdmin&&document.getElementById("admin").classList.contains("active")){
+      renderAdmin();
+    }
+
+    document.getElementById("databaseNotice").textContent=
+      "Supabase connected. Published database properties and previously saved local demo properties are shown.";
+
+    console.log("AURELIA: properties loaded",{
+      database:databaseListings.length,
+      local:localOnlyListings.length
+    });
+
+  }catch(error){
+    console.error("AURELIA Supabase Error:",error);
+
+    document.getElementById("databaseNotice").textContent=
+      "Supabase could not be reached. Showing previously saved local properties. "+
+      (error.message||"");
+
+    render();
+  }
+}
+async function loadAuctionProperties() {
+  const select = document.getElementById("auctionPropertyId");
+
+  if (!select || !aureliaSupabase) return;
+
+  select.innerHTML = '<option value="">Loading properties...</option>';
+
+  const { data, error } = await aureliaSupabase
+    .from("properties")
+    .select("id, title");
+
+  if (error) {
+    select.innerHTML = '<option value="">Could not load properties</option>';
+    console.error("Auction properties error:", error);
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select Property</option>';
+
+  (data || []).forEach(property => {
+    const option = document.createElement("option");
+    option.value = property.id;
+    option.textContent = property.title || property.id;
+    select.appendChild(option);
+  });
+}
+async function createAuction(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("auctionMessage");
+  const propertyId = document.getElementById("auctionPropertyId").value;
+  const startingBid = Number(document.getElementById("auctionStartingBid").value);
+  const increment = Number(document.getElementById("auctionIncrement").value);
+  const startsAt = document.getElementById("auctionStartsAt").value;
+  const endsAt = document.getElementById("auctionEndsAt").value;
+
+  if (!aureliaIsAdmin) {
+    message.textContent = "Admin access required.";
+    return;
+  }
+
+  if (!propertyId || startingBid <= 0 || increment <= 0 || !startsAt || !endsAt) {
+    message.textContent = "Please complete all auction details.";
+    return;
+  }
+
+  if (new Date(endsAt) <= new Date(startsAt)) {
+    message.textContent = "Auction end time must be after start time.";
+    return;
+  }
+
+  message.textContent = "Creating auction...";
+
+  const { error } = await aureliaSupabase
+    .from("auctions")
+    .insert({
+      property_id: propertyId,
+      starting_bid: startingBid,
+      minimum_increment: increment,
+      starts_at: new Date(startsAt).toISOString(),
+      ends_at: new Date(endsAt).toISOString(),
+      status: "scheduled"
+    });
+
+  if (error) {
+    console.error("Auction creation error:", error);
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Auction created successfully!";
+  event.target.reset();
+}
+ 
+async function loadAdminAuctions() {
+  const list = document.getElementById("auctionAdminList");
+
+  if (!list || !aureliaSupabase || !aureliaIsAdmin) return;
+const { error: startError } = await aureliaSupabase.rpc(
+  "start_scheduled_auctions"
+);
+
+if (startError) {
+  console.error("Scheduled auction start error:", startError);
+}
+  const { error: closeError } = await aureliaSupabase.rpc(
+  "close_expired_auctions"
+);
+
+if (closeError) {
+  console.error("Auction auto-end error:", closeError);
+}
+  list.textContent = "Loading auctions...";
+
+  const { data, error } = await aureliaSupabase
+    .from("auctions")
+    .select("id, property_id, starting_bid, minimum_increment, starts_at, ends_at, status")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Auction loading error:", error);
+    list.textContent = "Could not load auctions: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    list.textContent = "No auctions created yet.";
+    return;
+  }
+
+  const { data: winners, error: winnerError } = await aureliaSupabase
+    .from("auction_winners")
+    .select("auction_id, winner_id, winning_amount, status, confirmed_at");
+
+  if (winnerError) {
+    console.error("Winner loading error:", winnerError);
+    list.textContent = "Could not load winner records: " + winnerError.message;
+    return;
+  }
+
+  data.forEach(auction => {
+    const card = document.createElement("div");
+    card.className = "payment-card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Auction ID: " + auction.id +
+      " | Starting Bid: " + auction.starting_bid +
+      " | Increment: " + auction.minimum_increment +
+      " | Status: " + auction.status;
+
+    card.appendChild(details);
+
+    const dates = document.createElement("p");
+    dates.textContent =
+      "Starts: " + new Date(auction.starts_at).toLocaleString() +
+      " | Ends: " + new Date(auction.ends_at).toLocaleString();
+
+    card.appendChild(dates);
+
+    if (auction.status === "draft") {
+      const activateButton = document.createElement("button");
+      activateButton.type = "button";
+      activateButton.textContent = "ACTIVATE AUCTION";
+
+      activateButton.addEventListener("click", () => {
+        activateAuction(auction.id);
+      });
+
+      card.appendChild(activateButton);
+    }
+
+    const winner = (winners || []).find(
+      item => item.auction_id === auction.id
+    );
+
+    if (winner) {
+  const winnerInfo = document.createElement("div");
+
+  winnerInfo.innerHTML = `
+    <hr>
+    <h4>AUCTION WINNER</h4>
+  `;
+
+  const winnerDetails = document.createElement("p");
+  winnerDetails.textContent =
+    "Winner ID: " + winner.winner_id +
+    " | Winning Bid: " + winner.winning_amount +
+    " | Status: " + winner.status.toUpperCase();
+
+  winnerInfo.appendChild(winnerDetails);
+
+  if (winner.confirmed_at) {
+    const confirmed = document.createElement("p");
+    confirmed.textContent =
+      "Confirmed: " + new Date(winner.confirmed_at).toLocaleString();
+    winnerInfo.appendChild(confirmed);
+  }
+
+  if (winner.status === "pending") {
+    const confirmButton = document.createElement("button");
+    confirmButton.type = "button";
+    confirmButton.textContent = "CONFIRM WINNER";
+
+    confirmButton.addEventListener("click", async () => {
+      if (!confirm("Are you sure you want to confirm this winner?")) {
+        return;
+      }
+
+      const { data: result, error: confirmError } =
+        await aureliaSupabase.rpc("confirm_auction_winner", {
+          p_auction_id: auction.id
+        });
+
+      if (confirmError) {
+        alert("Winner confirmation failed: " + confirmError.message);
+        return;
+      }
+
+      alert("Winner confirmed successfully.");
+      console.log("Confirmation result:", result);
+
+      await loadAdminAuctions();
+    });
+
+    winnerInfo.appendChild(confirmButton);
+  }
+
+  card.appendChild(winnerInfo);
+
+} else if (auction.status === "ended") {
+  const finalizeButton = document.createElement("button");
+  finalizeButton.type = "button";
+  finalizeButton.textContent = "FINALIZE AUCTION WINNER";
+
+  finalizeButton.addEventListener("click", () => {
+    finalizeAuctionWinner(auction.id);
+  });
+
+  card.appendChild(finalizeButton);
+}
+
+list.appendChild(card);
+});
+}
+
+async function loadAdminDeposits(){
+  const box=document.getElementById("adminDepositQueue");
+  if(!box||!aureliaIsAdmin)return;
+  box.textContent="Loading submitted deposits...";
+  const {data,error}=await aureliaSupabase
+    .from("auction_deposits")
+    .select("id,bidder_id,property_id,auction_id,payment_order_id,deposit_usdt,deposit_amount,transaction_hash,status,created_at")
+    .eq("status","submitted")
+    .order("created_at",{ascending:false});
+  if(error){
+    console.error("Admin deposit queue:",error);
+    box.textContent="Could not load payment queue: "+error.message;
+    return;
+  }
+  if(!data||data.length===0){
+    box.textContent="No deposits are waiting for review.";
+    return;
+  }
+  box.innerHTML="";
+  data.forEach(deposit=>{
+    const card=document.createElement("div");
+    card.className="payment-card";
+    const title=document.createElement("h4");
+    title.textContent="USDT DEPOSIT · "+(deposit.deposit_usdt||deposit.deposit_amount)+" USDT";
+    const info=document.createElement("p");
+    info.style.overflowWrap="anywhere";
+    info.textContent="Buyer ID: "+deposit.bidder_id+" | Deposit ID: "+deposit.id;
+    const tx=document.createElement("p");
+    tx.style.overflowWrap="anywhere";
+    tx.textContent="Transaction: "+(deposit.transaction_hash||"Missing");
+    const link=document.createElement("a");
+    link.href="https://bscscan.com/tx/"+encodeURIComponent(deposit.transaction_hash||"");
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="OPEN ON BSCSCAN";
+    link.style.color="#997544";
+    link.style.display="inline-block";
+    link.style.margin="10px 0";
+    const actions=document.createElement("div");
+    actions.className="admin-actions";
+    const approve=document.createElement("button");
+    approve.type="button";approve.textContent="APPROVE DEPOSIT";
+    approve.addEventListener("click",()=>reviewAureliaDeposit(deposit.id,"approve"));
+    const reject=document.createElement("button");
+    reject.type="button";reject.textContent="REJECT DEPOSIT";
+    reject.style.background="#a83232";
+    reject.addEventListener("click",()=>reviewAureliaDeposit(deposit.id,"reject"));
+    actions.append(approve,reject);
+    card.append(title,info,tx,link,actions);
+    box.appendChild(card);
+  });
+}
+
+async function reviewAureliaDeposit(depositId,decision){
+  if(!aureliaIsAdmin){alert("Administrator access required.");return;}
+  const action=decision==="approve"?"approve this deposit":"reject this deposit";
+  if(!confirm("Are you sure you want to "+action+"?"))return;
+  try{
+    const {data,error}=await aureliaSupabase.functions.invoke("admin-review-deposit",{
+      body:{deposit_id:depositId,decision}
+    });
+    if(error||!data?.success)throw new Error(data?.error||error?.message||"Review failed.");
+    alert(data.message||"Deposit review saved.");
+    await loadAdminDeposits();
+  }catch(error){
+    console.error("Deposit review:",error);
+    alert("Could not review deposit: "+(error.message||"Unknown error"));
+  }
+}
+
+async function finalizeAuctionWinner(auctionId) {
+  if (!aureliaIsAdmin) {
+    alert("Admin access required.");
+    return;
+  }
+
+  if (!confirm("Finalize the highest eligible bidder as the auction winner?")) {
+    return;
+  }
+
+  const { data, error } = await aureliaSupabase.rpc(
+    "finalize_auction_winner",
+    {
+      p_auction_id: auctionId
+    }
+  );
+
+  if (error) {
+    console.error("Winner finalization error:", error);
+    alert("Could not finalize winner: " + error.message);
+    return;
+  }
+
+  alert("Winner finalization request completed.");
+  console.log("Winner result:", data);
+
+  await loadAdminAuctions();
+}
+  async function activateAuction(auctionId) {
+  if (!aureliaIsAdmin) {
+    alert("Admin access required.");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to activate this auction?")) {
+    return;
+  }
+
+  const { data, error } = await aureliaSupabase
+    .from("auctions")
+    .update({ status: "scheduled" })
+    .eq("id", auctionId)
+    .select("id, status")
+    .single();
+
+  if (error) {
+    alert("Activation failed: " + error.message);
+    console.error(error);
+    return;
+  }
+
+  alert("Auction activated successfully!");
+  await loadAdminAuctions();
+  }
+  restoreAureliaAdminSession();
+</script>
+  
+<script>
+/* AURELIA AUCTIONS - BUYER AUTHENTICATION */
+
+let aureliaBuyer=null;
+
+function updateBuyerButton(user){
+  aureliaBuyer = user || null;
+
+  const button = document.getElementById("aureliaBuyerButton");
+  const adminButton = document.getElementById("aureliaAdminButton");
+
+  if(button){
+    button.style.display = "inline-block";
+    button.textContent = user ? "MY ACCOUNT" : "BUYER LOGIN / REGISTER";
+
+    button.onclick = user
+      ? showBuyerAccount
+      : function(){
+          showBuyerAuth("login");
+        };
+  }
+
+  if(adminButton){
+    adminButton.style.display = aureliaIsAdmin
+      ? "inline-block"
+      : "none";
+  }
+}
+
+function showBuyerAuth(mode="login"){
+  const isRegister=mode==="register";
+
+  document.getElementById("modalContent").innerHTML=`
+    <small style="color:#997544;letter-spacing:2px">
+      AURELIA AUCTIONS · BUYER ACCOUNT
+    </small>
+
+    <h2 style="font:30px Georgia,serif;margin:15px 0">
+      ${isRegister?"Create Your Account":"Buyer Login"}
+    </h2>
+
+    <p class="muted" style="margin-bottom:18px">
+      ${isRegister
+        ?"Register to participate in property auctions."
+        :"Sign in to access your buyer account."}
+    </p>
+
+    <form class="form" onsubmit="${
+      isRegister?"buyerRegister(event)":"buyerLogin(event)"
+    }">
+
+      ${isRegister?`
+        <input id="buyerName" type="text"
+          required maxlength="100" placeholder="Full name">
+
+        <input id="buyerPhone" type="tel"
+          required maxlength="25" placeholder="Phone number">
+      `:""}
+
+      <input id="buyerEmail" type="email"
+        required autocomplete="email" placeholder="Email address">
+
+      <input id="buyerPassword" type="password"
+        required minlength="8"
+        autocomplete="${isRegister?"new-password":"current-password"}"
+        placeholder="Password (minimum 8 characters)">
+
+      <button type="submit">
+        ${isRegister?"CREATE ACCOUNT":"LOGIN"}
+      </button>
+    </form>
+
+    <p id="buyerAuthMessage" class="notice"></p>
+${!isRegister?`
+  <button type="button"
+    class="actionbtn"
+    style="width:100%;margin-top:12px"
+    onclick="resendBuyerVerification()">
+    RESEND VERIFICATION EMAIL
+  </button>
+`:""}
+    <p style="margin-top:18px;text-align:center;font-size:14px">
+      ${isRegister
+        ?`Already registered?
+          <a href="#" onclick="showBuyerAuth('login');return false">Login here</a>`
+        :`New buyer?
+          <a href="#" onclick="showBuyerAuth('register');return false">Create account</a>`
+      }
+    </p>
+  `;
+
+  document.getElementById("modal").style.display="flex";
+}
+
+async function buyerRegister(event){
+  event.preventDefault();
+
+  const name=document.getElementById("buyerName").value.trim();
+  const phone=document.getElementById("buyerPhone").value.trim();
+  const email=document.getElementById("buyerEmail").value.trim();
+  const password=document.getElementById("buyerPassword").value;
+  const message=document.getElementById("buyerAuthMessage");
+  const submit=event.submitter;
+
+  message.textContent="Creating your account...";
+
+  if(submit){
+    submit.disabled=true;
+    submit.textContent="PLEASE WAIT...";
+  }
+
+  try{
+    const {data,error}=await aureliaSupabase.auth.signUp({
+      email:email,
+      password:password,
+      
+options:{
+  emailRedirectTo:"https://paramount-realty.netlify.app/",
+  data:{
+    full_name:name,
+    phone:phone
+  }
+}
+
+    });
+
+    if(error)throw error;
+
+    if(data.session){
+      updateBuyerButton(data.user);
+
+      document.getElementById("modalContent").innerHTML=`
+        <h2 style="font:30px Georgia,serif;margin:15px 0">
+          Account Created
+        </h2>
+        <p>Your buyer account has been created successfully.</p>
+        <button class="actionbtn" onclick="showBuyerAccount()">
+          CONTINUE
+        </button>
+      `;
+    }else{
+      message.textContent=
+        "Registration successful. Please check your email and confirm your account before logging in.";
+
+      if(submit){
+        submit.disabled=false;
+        submit.textContent="CREATE ACCOUNT";
+      }
+    }
+
+  }catch(error){
+    message.textContent=
+      "Registration failed: "+(error.message||"Please try again.");
+
+    if(submit){
+      submit.disabled=false;
+      submit.textContent="CREATE ACCOUNT";
+    }
+  }
+}
+async function resendBuyerVerification(){
+  const email=document.getElementById("buyerEmail").value.trim();
+  const message=document.getElementById("buyerAuthMessage");
+
+  if(!email){
+    message.textContent="Please enter your registered email address first.";
+    return;
+  }
+
+  message.textContent="Sending verification email...";
+
+  try{
+    const {error}=await aureliaSupabase.auth.resend({
+      type:"signup",
+      email:email,
+    options:{
+  emailRedirectTo:"https://paramount-realty.netlify.app/"
+    }
+    });
+
+    if(error)throw error;
+
+    message.textContent="Verification email sent. Please check your inbox.";
+
+  }catch(error){
+    message.textContent="Could not resend email: "+error.message;
+  }
+}
+async function buyerLogin(event){
+  event.preventDefault();
+
+  const email=document.getElementById("buyerEmail").value.trim();
+  const password=document.getElementById("buyerPassword").value;
+  const message=document.getElementById("buyerAuthMessage");
+  const submit=event.submitter;
+
+  message.textContent="Signing in...";
+
+  if(submit){
+    submit.disabled=true;
+    submit.textContent="PLEASE WAIT...";
+  }
+
+  try{
+    const {data,error}=await aureliaSupabase.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error)throw error;
+
+    if(data.user){
+      updateBuyerButton(data.user);
+      showBuyerAccount();
+    }
+
+  }catch(error){
+    message.textContent=
+      "Login failed: "+(error.message||"Please try again.");
+
+    if(submit){
+      submit.disabled=false;
+      submit.textContent="LOGIN";
+    }
+  }
+}
+
+function showBuyerAccount(){
+  if(!aureliaBuyer)return;
+
+  const name=aureliaBuyer.user_metadata?.full_name||"Buyer";
+
+  document.getElementById("modalContent").innerHTML=`
+    <small style="color:#997544;letter-spacing:2px">
+      AURELIA AUCTIONS · MY ACCOUNT
+    </small>
+
+    <h2 style="font:30px Georgia,serif;margin:15px 0">
+      Welcome, ${safe(name)}
+    </h2>
+
+    <div class="payment-card">
+      <p><b>Name:</b> ${safe(name)}</p>
+      <p style="margin-top:10px">
+        <b>Email:</b> ${safe(aureliaBuyer.email)}
+      </p>
+    </div>
+
+    <p class="notice">
+      You are signed in to your buyer account.
+    </p>
+
+    <button class="actionbtn"
+      style="margin-top:18px"
+      onclick="buyerLogout()">
+      LOGOUT
+    </button>
+  `;
+
+  document.getElementById("modal").style.display="flex";
+}
+
+async function buyerLogout(){
+  const {error}=await aureliaSupabase.auth.signOut();
+
+  if(error){
+    alert("Logout failed: "+error.message);
+    return;
+  }
+
+  updateBuyerButton(null);
+  closeModal();
+  alert("You have been logged out.");
+}
+
+async function restoreBuyerSession(){
+  const {data,error}=await aureliaSupabase.auth.getSession();
+
+  if(error){
+    console.error("Buyer session error:",error);
+    return;
+  }
+
+  updateBuyerButton(data.session?.user||null);
+}
+
+aureliaSupabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){
+    updateBuyerButton(session?.user||null);
+  }
+
+  if(event==="SIGNED_OUT"){
+    updateBuyerButton(null);
+  }
+});
+
+restoreBuyerSession();
+</script>
+<script>
+async function aureliaRoute() {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+
+  if (path === "/admin") {
+    showPage("admin");
+
+    try {
+      const { data: { session } } =
+        await aureliaSupabase.auth.getSession();
+
+      if (session) {
+        await verifyAureliaAdmin(session);
+      } else {
+        renderAdminAccess();
+      }
+    } catch (error) {
+      renderAdminAccess("Unable to verify admin access. Please try again.");
+    }
+
+    return;
+  }
+
+  if (path === "/buyer") {
+    showPage("buyer");
+
+    try {
+      const { data: { session } } =
+        await aureliaSupabase.auth.getSession();
+
+      if (session) {
+        aureliaBuyer = session.user;
+        updateBuyerButton(session.user);
+      }
+    } catch (error) {
+      console.error("Buyer session error:", error);
+    }
+
+    return;
+  }
+
+  showPage("home");
+}
+
+window.addEventListener("popstate", aureliaRoute);
+aureliaRoute();
+</script>
+</body>
+</html>
